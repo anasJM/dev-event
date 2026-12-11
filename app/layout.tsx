@@ -3,6 +3,7 @@ import { Schibsted_Grotesk, Martian_Mono, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import GradientASCII from "@/components/GradientASCII";
+import Navbar from "@/components/Navbar";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="min-h-full flex flex-col bg-dark-100">
+        <Navbar />
         <div
           style={{ width: "100%", height: "600px", position: "absolute" }}
           className="inset-0 top-0 z-[-1]"
