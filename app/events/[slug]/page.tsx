@@ -5,6 +5,7 @@ import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -53,37 +54,49 @@ const EventTags = ({ tags }: { tags: string[] }) => {
   );
 };
 
-const EventDetailsPage = async ({
+// The slug is only known at request time, so read params inside <Suspense>.
+// The rest of the page can then be prerendered at build time.
+const EventDetailsPage = ({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) => {
-  // caching
+  return (
+    <Suspense fallback={<p className="text-center">Loading event...</p>}>
+      {params.then(({ slug }) => (
+        <EventDetails slug={slug} />
+      ))}
+    </Suspense>
+  );
+};
+
+// Cached per slug: the event is fetched once, then reused for an hour.
+const EventDetails = async ({ slug }: { slug: string }) => {
   "use cache";
   cacheLife("hours");
 
-  const { slug } = await params;
   const request = await fetch(`${BASE_URL}/api/events/${slug}`);
-  const {
-    event: {
-      _id,
-      description,
-      image,
-      overview,
-      date,
-      time,
-      location,
-      mode,
-      agenda,
-      audience,
-      tags,
-      organizer,
-    },
-  } = await request.json();
+  const { event } = await request.json();
 
-  if (!description) {
-    return notFound();
+  // Unknown slug: the API returns no event.
+  if (!event) {
+    notFound();
   }
+
+  const {
+    _id,
+    description,
+    image,
+    overview,
+    date,
+    time,
+    location,
+    mode,
+    agenda,
+    audience,
+    tags,
+    organizer,
+  } = event;
 
   const bookings = 10;
 
