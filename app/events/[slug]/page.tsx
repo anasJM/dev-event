@@ -75,8 +75,25 @@ const EventDetails = async ({ slug }: { slug: string }) => {
   "use cache";
   cacheLife("hours");
 
-  const request = await fetch(`${BASE_URL}/api/events/${slug}`);
-  const { event } = await request.json();
+  const response = await fetch(`${BASE_URL}/api/events/${slug}`);
+
+  // The API answers 404 for an unknown slug.
+  if (response.status === 404) {
+    notFound();
+  }
+
+  // Anything else that isn't JSON (e.g. an HTML page from a wrong BASE_URL)
+  // fails with a clear message instead of a JSON parse error.
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json");
+  if (!response.ok || !isJson) {
+    throw new Error(
+      `Event API returned ${response.status} (${response.headers.get("content-type") ?? "no content type"}) from ${response.url}`,
+    );
+  }
+
+  const { event } = await response.json();
 
   // Unknown slug: the API returns no event.
   if (!event) {
