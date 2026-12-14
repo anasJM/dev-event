@@ -1,4 +1,9 @@
-import mongoose, { Schema, model, type HydratedDocument, type Model } from "mongoose";
+import mongoose, {
+  Schema,
+  model,
+  type HydratedDocument,
+  type Model,
+} from "mongoose";
 
 export const EVENT_MODES = ["online", "offline", "hybrid"] as const;
 export type EventMode = (typeof EVENT_MODES)[number];
@@ -62,7 +67,7 @@ const EventSchema = new Schema<IEvent>(
     organizer: requiredString("Organizer"),
     tags: { type: [String], required: true, validate: nonEmptyStringArray },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 /** Converts a title into a URL-friendly slug, e.g. "React Conf 2026!" -> "react-conf-2026". */
@@ -140,6 +145,7 @@ EventSchema.pre("save", function () {
 
 // Reuse the compiled model across hot reloads in development.
 export const Event: Model<IEvent> =
-  (mongoose.models.Event as Model<IEvent> | undefined) ?? model<IEvent>("Event", EventSchema);
+  (mongoose.models.Event as Model<IEvent> | undefined) ??
+  model<IEvent>("Event", EventSchema);
 
 export default Event;

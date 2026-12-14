@@ -1,16 +1,22 @@
 "use client";
 
+import { createBooking } from "@/lib/actions/booking.actions";
 import React, { useState } from "react";
 
-const BookEvent = () => {
+const BookEvent = ({ eventId }: { eventId: string }) => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
+    // Must run before any await, or the browser submits the form and reloads the page.
     e.preventDefault();
-    setTimeout(() => {
+
+    const { success } = await createBooking({ eventId, email });
+    if (success) {
       setSubmitted(true);
-    }, 1000);
+    } else {
+      console.error("Booking creation failed");
+    }
   };
 
   return (
