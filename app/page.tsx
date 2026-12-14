@@ -1,19 +1,29 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
-import { Event, IEvent } from "@/database";
-import connectToDatabase from "@/lib/mongodb";
+import { IEvent } from "@/database";
 import { cacheLife } from "next/cache";
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const page = async () => {
   // caching
   "use cache";
   cacheLife("hours");
 
-  // Query the database directly: during the build there is no running API to fetch from.
-  await connectToDatabase();
-  const results = await Event.find().sort({ createdAt: -1 }).lean();
-  // Turn ObjectId and Date into plain strings so the cached result can be serialized.
-  const events: IEvent[] = JSON.parse(JSON.stringify(results));
+  const response = await fetch(`${BASE_URL}/api/events`);
+
+  // Fail with a clear message if the API doesn't answer with JSON
+  // (e.g. an HTML page from a wrong BASE_URL) instead of a JSON parse error.
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json");
+  if (!response.ok || !isJson) {
+    throw new Error(
+      `Events API returned ${response.status} (${response.headers.get("content-type") ?? "no content type"}) from ${response.url}`,
+    );
+  }
+
+  const { events }: { events: IEvent[] } = await response.json();
 
   return (
     <section className="pt-44">
