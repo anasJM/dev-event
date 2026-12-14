@@ -1,17 +1,19 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
-import { IEvent } from "@/database";
+import { Event, IEvent } from "@/database";
+import connectToDatabase from "@/lib/mongodb";
 import { cacheLife } from "next/cache";
-
-// BASE_URL
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const page = async () => {
   // caching
   "use cache";
   cacheLife("hours");
-  const response = await fetch(`${BASE_URL}/api/events`);
-  const { events } = await response.json();
+
+  // Query the database directly: during the build there is no running API to fetch from.
+  await connectToDatabase();
+  const results = await Event.find().sort({ createdAt: -1 }).lean();
+  // Turn ObjectId and Date into plain strings so the cached result can be serialized.
+  const events: IEvent[] = JSON.parse(JSON.stringify(results));
 
   return (
     <section className="pt-44">
